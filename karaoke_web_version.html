@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Karaoke Web — Highlight + Music</title>
+  <style>
+    body{margin:0;font-family:Segoe UI,Roboto,Arial;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;padding:0 20px}
+    .box{width:100%;max-width:800px;text-align:center}
+    .lyric{font-size:32px;line-height:1.4}
+    .char{position:relative;display:inline-block}
+    .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#06b6d4,#7c3aed);mix-blend-mode:screen}
+    .text{position:relative;z-index:2;color:#fff;text-shadow:0 0 12px rgba(124,58,237,0.4)}
+    .controls{margin-top:25px;display:flex;gap:10px;justify-content:center}
+    button,input{padding:10px 14px;border-radius:8px;border:none;background:#1e293b;color:#fff;font-size:15px}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="lyric" id="lyric">Karaoke Ready</div>
+
+    <div class="controls">
+      <input id="audioFile" type="file" accept="audio/*" />
+      <button id="playBtn">Play</button>
+      <button id="pauseBtn">Pause</button>
+    </div>
+  </div>
+
+  <audio id="audio"></audio>
+
+  <script>
+    const LINES = [
+      "Hinh nhu trong long anh da khong con hinh bong ai ngoai em dau",
+      "Hang dem anh nam thao thuc suy tu, chang nho ai ngoai em dau",
+      "Vay nen khong can noi nua, yeu ma doi noi trong vai ba cau",
+      "Cu co qua dam ra lai ham, uhm, dau het ca dau"
+    ];
+
+    const lyricEl = document.getElementById('lyric');
+    const audio = document.getElementById('audio');
+    const playBtn = document.getElementById('playBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const audioFile = document.getElementById('audioFile');
+
+    let idx = 0;
+    let playing = false;
+
+    function makeLine(line){
+      lyricEl.innerHTML = '';
+      for(const c of line){
+        const w = document.createElement('span');
+        w.className = 'char';
+        const f = document.createElement('span'); f.className = 'fill';
+        const t = document.createElement('span'); t.className = 'text'; t.textContent = c;
+        w.appendChild(f); w.appendChild(t);
+        lyricEl.appendChild(w);
+      }
+    }
+
+    function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+    async function run(){
+      playing = true;
+      for(let i=idx;i<LINES.length;i++){
+        idx = i;
+        makeLine(LINES[i]);
+        const chars = Array.from(document.querySelectorAll('.char'));
+        for(const ch of chars){ ch.querySelector('.fill').style.width = '100%'; await wait(35);} 
+        await wait(700);
+        if(!playing) return;
+      }
+      playing = false;
+    }
+
+    playBtn.onclick = ()=>{ if(audio.src) audio.play(); if(!playing) run(); }
+    pauseBtn.onclick = ()=>{ audio.pause(); playing=false; }
+
+    audioFile.onchange = ()=>{
+      const f = audioFile.files[0];
+      if(!f) return;
+      audio.src = URL.createObjectURL(f);
+      audio.load();
+    };
+  </script>
+</body>
+</html>
